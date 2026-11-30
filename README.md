@@ -95,3 +95,11 @@ PCB production files (schematic, Gerbers, BOM, pick-and-place) are in `hardware/
 | `references/` | Third-party reference firmware (ansible, neotrellis_monome variants, serialosc), not part of the product code |
 
 See `firmware/freepoet_iii/README.md` for firmware details and `docs/WINDOWS_SERIALOSC_FIX.md` for serialosc detection on Windows.
+
+## License
+
+- Firmware and software (`firmware/`, `docs/`): GPL-3.0, see [`LICENSE`](LICENSE). The iii runtime in `firmware/freepoet_iii/iii/` comes from monome's iii firmware and keeps its GPL-3.0 licence.
+- Hardware design files (`hardware/`): CERN-OHL-S v2, see [`hardware/LICENSE`](hardware/LICENSE).
+- Third-party code and models keep their own licences: the vendored Lua interpreter and LittleFS in `firmware/freepoet_iii/`, everything under `references/`, and the Adafruit Trellis 3D model in `hardware/`.
+
+Copyright © 2026 FREEPOET.
