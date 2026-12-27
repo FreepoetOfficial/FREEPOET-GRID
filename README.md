@@ -19,7 +19,7 @@ Hold the top-left key while powering up to switch between two modes. The selecte
 
 When switching from monome mode back to iii mode, keep holding the key while the status light ramps to skip `init.lua` once. Use this to recover from a broken script.
 
-Hold the two right-hand corner keys at power-up to enter LED colour calibration.
+Hold the two right-hand corner keys at power-up to enter LED colour calibration. Changes are saved about half a second after the last adjustment; power-cycle the grid to leave this mode.
 
 ## Building
 
@@ -72,11 +72,15 @@ The output is `firmware/freepoet_iii/build/freepoet-iii.uf2`.
 
 Hold the Pico's `BOOTSEL` button while connecting USB. When the `RPI-RP2` drive appears, copy `freepoet-iii.uf2` onto it. The board restarts and runs the new firmware.
 
+### Before upgrading
+
+The mode, LED calibration and Lua scripts are stored in flash directly after the firmware, at the next 64 KB boundary. If a new build crosses that boundary the storage area moves, and saved scripts and calibration are no longer found. Copy your scripts off the grid before flashing a new version.
+
 ## Hardware
 
 - Grid: 16 columns x 8 rows, 128 keys and 128 LEDs.
 - LEDs: GPIO 12, SK6812 (NeoPixel), GRB order, driven by PIO.
-- Key scan: SPI0 at 8 MHz, GPIO 17 as latch/chip select, Pico default SPI pins GPIO 16/18/19.
+- Key scan: SPI0 at 8 MHz, GPIO 17 as latch/chip select, Pico default SPI pins GPIO 16/18/19. Keys are scanned every 1 ms and debounced over 5 scans.
 - LED indexing follows the earlier firmware: `physical_index = x * 8 + y`. The Lua grid API uses 1-based iii coordinates.
 - LED calibration data is stored in a reserved flash area, separate from the iii LittleFS script filesystem.
 
@@ -92,7 +96,7 @@ PCB production files (schematic, Gerbers, BOM, pick-and-place) are in `hardware/
 | `firmware/freepoet_iii/littlefs/` | Vendored LittleFS, backing the Lua script filesystem |
 | `hardware/` | PCB production files, enclosure and earlier design files |
 | `docs/` | Notes, including the Windows/serialosc fix |
-| `references/` | Third-party reference firmware (ansible, neotrellis_monome variants, serialosc), not part of the product code |
+| `references/` | Third-party reference material (monome ansible, serialosc protocol notes), not part of the product code; see [`references/README.md`](references/README.md) |
 
 See `firmware/freepoet_iii/README.md` for firmware details and `docs/WINDOWS_SERIALOSC_FIX.md` for serialosc detection on Windows.
 

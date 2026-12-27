@@ -79,6 +79,11 @@ int serial(const char *fmt, ...) {
   va_start(myargs, fmt);
   l = vsnprintf(tx_buf + tx_w, SERIAL_TX_BUFSIZE - tx_w, fmt, myargs);
   va_end(myargs);
+  if (l < 0) return 0;
+  // vsnprintf returns the untruncated length: never advance past what was
+  // actually stored, or serial_task() would read beyond tx_buf.
+  int space = SERIAL_TX_BUFSIZE - tx_w;
+  if (l >= space) l = space - 1;
   tx_w += (uint16_t)l;
   return 0;
 }
