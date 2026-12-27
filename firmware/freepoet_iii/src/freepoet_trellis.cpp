@@ -161,7 +161,7 @@ void FreePoetTrellis::scanKeypadFast() {
 
         if (rawPressed == filteredPressed) {
             debounceCounter[key] = 0;
-        } else if (++debounceCounter[key] >= debounceThreshold) {
+        } else if (++debounceCounter[key] >= DEBOUNCE_SAMPLES) {
             if (rawPressed) {
                 filteredState[byteIndex] |= (uint8_t)(1u << bitIndex);
             } else {

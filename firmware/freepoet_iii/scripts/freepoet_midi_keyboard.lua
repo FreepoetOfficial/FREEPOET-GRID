@@ -9,6 +9,7 @@ local VELOCITY = 100
 local cols = grid_size_x()
 local rows = grid_size_y()
 local held = {}
+local note_counts = {}  -- several keys can play the same note
 
 local function key_id(x, y)
   return x .. ":" .. y
@@ -16,6 +17,27 @@ end
 
 local function note_at(x, y)
   return ROOT + (rows - y) * ROW_INTERVAL + (x - 1)
+end
+
+local function clamp(value, low, high)
+  return math.max(low, math.min(high, value))
+end
+
+local function note_on(note)
+  note_counts[note] = (note_counts[note] or 0) + 1
+  if note_counts[note] == 1 then
+    midi_note_on(note, VELOCITY, CHANNEL)
+  end
+end
+
+local function note_off(note)
+  local count = note_counts[note] or 0
+  if count <= 1 then
+    note_counts[note] = nil
+    midi_note_off(note, 0, CHANNEL)
+  else
+    note_counts[note] = count - 1
+  end
 end
 
 local function is_c(note)
@@ -48,10 +70,12 @@ function event_grid(x, y, z)
   local note = note_at(x, y)
 
   if z > 0 then
-    held[id] = note
-    midi_note_on(note, VELOCITY, CHANNEL)
-  else
-    midi_note_off(held[id] or note, 0, CHANNEL)
+    if not held[id] and note >= 0 and note <= 127 then
+      held[id] = note
+      note_on(note)
+    end
+  elseif held[id] then
+    note_off(held[id])
     held[id] = nil
   end
 
@@ -65,12 +89,13 @@ function panic()
   end
 
   held = {}
+  note_counts = {}
   draw()
 end
 
 function set_root(note)
   panic()
-  ROOT = note
+  ROOT = clamp(note, 0, 127)
   draw()
   print("root", ROOT)
 end
@@ -80,7 +105,8 @@ function transpose(semitones)
 end
 
 function set_channel(channel)
-  CHANNEL = math.max(1, math.min(16, channel))
+  panic()  -- release notes on the old channel first
+  CHANNEL = clamp(channel, 1, 16)
   print("channel", CHANNEL)
 end
 

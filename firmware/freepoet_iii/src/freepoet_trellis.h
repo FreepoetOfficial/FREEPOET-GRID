@@ -51,7 +51,10 @@ private:
     static constexpr uint SPI_SCK_PIN = 18;
     static constexpr uint SPI_TX_PIN = 19;
     static constexpr uint32_t SPI_BAUD = 8000000;
-    static constexpr uint32_t SCAN_INTERVAL_US = 5000;
+    // A key change is reported after DEBOUNCE_SAMPLES consecutive identical
+    // scans, i.e. about 5 ms after the contact settles.
+    static constexpr uint32_t SCAN_INTERVAL_US = 1000;
+    static constexpr uint8_t DEBOUNCE_SAMPLES = 5;
 
     static constexpr uint8_t GAMMA_16[16] =
         {0, 2, 3, 6, 11, 18, 25, 32, 41, 59, 70, 80, 92, 103, 115, 127};
@@ -90,7 +93,6 @@ private:
     // while a frame is still on the wire without tearing it.
     uint32_t frameBuffer[kLedCount] = {0};
 
-    uint8_t debounceThreshold = 10;
     uint8_t intensity = 8;
     uint8_t currentPresetIndex = kDefaultPresetIndex;
     uint8_t customRed = 255;
